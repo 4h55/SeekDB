@@ -1,0 +1,24 @@
+{% extends "base.html" %}
+{% block title %}登录 · 智能图书馆{% endblock %}
+{% block content %}
+<div class="login-wrap">
+  <div class="card">
+    <h1>智能图书馆管理系统</h1>
+    <p class="muted">SeekDB 关系表 + 向量检索演示系统</p>
+    <form method="post">
+      <div class="field">
+        <label>借书卡号 / 管理员账号</label>
+        <input type="text" name="card_no" placeholder="如 R001 或 admin" autofocus required>
+      </div>
+      <div class="field">
+        <label>密码</label>
+        <input type="password" name="password" placeholder="读者默认 123456，管理员 admin123" required>
+      </div>
+      <button class="btn primary" type="submit" style="width:100%">登录</button>
+    </form>
+    <p class="muted" style="margin-top:14px">
+      演示账号：管理员 <code>admin / admin123</code>；读者 <code>R001 / 123456</code>
+    </p>
+  </div>
+</div>
+{% endblock %}

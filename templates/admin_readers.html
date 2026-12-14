@@ -1,0 +1,33 @@
+{% extends "base.html" %}
+{% block title %}读者管理 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>读者管理</h1>
+<table>
+  <thead>
+    <tr><th>ID</th><th>卡号</th><th>姓名</th><th>角色</th><th>可借上限</th><th>在借</th><th>状态</th><th>操作</th></tr>
+  </thead>
+  <tbody>
+  {% for r in readers %}
+    <tr>
+      <td>{{ r.id }}</td>
+      <td>{{ r.card_no }}</td>
+      <td>{{ r.name }}</td>
+      <td>{{ '管理员' if r.role == 'admin' else '读者' }}</td>
+      <td>{{ r.max_borrow }}</td>
+      <td>{{ r.borrowing }}</td>
+      <td>
+        {% if r.status == 'active' %}<span class="tag ok">正常</span>
+        {% else %}<span class="tag bad">已冻结</span>{% endif %}
+      </td>
+      <td>
+        {% if r.role != 'admin' %}
+        <form class="inline" method="post" action="{{ url_for('admin_reader_toggle', reader_id=r.id) }}">
+          <button class="btn small" type="submit">{{ '冻结' if r.status == 'active' else '解冻' }}</button>
+        </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

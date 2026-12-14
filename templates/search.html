@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}语义检索 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>语义检索（SeekDB + BGE）</h1>
+
+<div class="card">
+  <form method="get" class="row">
+    <input type="text" name="q" value="{{ query }}" style="flex:1;min-width:240px"
+           placeholder="用一句话描述你想要的书，例如：推荐有关人工智能与未来社会的科幻小说">
+    <select name="k" style="width:110px">
+      {% for n in [5, 8, 10, 20] %}
+        <option value="{{ n }}" {{ 'selected' if k == n }}>Top-{{ n }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn primary" type="submit">语义检索</button>
+  </form>
+  <p class="muted" style="margin:10px 0 0">
+    查询文本 → BGE-small-zh-v1.5（512 维归一化）→ SeekDB HNSW（L2 距离）→ 回表补馆藏状态与权限过滤。
+  </p>
+</div>
+
+{% if error %}<div class="flash error">{{ error }}</div>{% endif %}
+
+{% if query and not results and not error %}
+  <div class="empty">没有检索到相关图书，试试换个说法</div>
+{% endif %}
+
+{% if results %}
+<table>
+  <thead>
+    <tr><th style="width:44px">#</th><th>图书</th><th style="width:140px">分类</th><th style="width:110px">馆藏</th><th style="width:120px">L2 距离</th></tr>
+  </thead>
+  <tbody>
+  {% for r in results %}
+    <tr>
+      <td>{{ loop.index }}</td>
+      <td>
+        <a href="{{ url_for('book_detail', book_id=r.id) }}"><b>{{ r.title }}</b></a>
+        <div class="muted">{{ r.author }} · {{ r.summary[:60] }}{% if r.summary|length > 60 %}…{% endif %}</div>
+      </td>
+      <td><span class="tag">{{ r.category_name }}</span></td>
+      <td>
+        {% if r.available_copies > 0 %}<span class="tag ok">可借 {{ r.available_copies }}</span>
+        {% else %}<span class="tag bad">已借完</span>{% endif %}
+      </td>
+      <td class="dist">{{ '%.4f'|format(r.distance) }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endif %}
+{% endblock %}

@@ -1,0 +1,36 @@
+{% extends "base.html" %}
+{% block title %}向量索引 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>向量索引状态</h1>
+
+<div class="card">
+  <p>Collection：<code>book_vec</code>（dimension=512，distance=l2，embedding_function=None）</p>
+  <p>当前向量条数：<b>{{ count }}</b></p>
+  <form method="post" action="{{ url_for('admin_vectors_rebuild') }}"
+        onsubmit="return confirm('将删除并重建全部向量，确认继续？')">
+    <button class="btn primary" type="submit">全量重建向量索引</button>
+  </form>
+  <p class="muted" style="margin-top:10px">
+    图书新增/修改后会自动 upsert 对应向量；此表记录每本书的同步状态，failed 条目需要排查后重建。
+  </p>
+</div>
+
+<table>
+  <thead><tr><th>图书 ID</th><th>书名</th><th>状态</th><th>同步时间</th><th>备注</th></tr></thead>
+  <tbody>
+  {% for r in rows %}
+    <tr>
+      <td>{{ r.book_id }}</td>
+      <td>{{ r.title or '（图书已删除）' }}</td>
+      <td>
+        {% if r.status == 'ok' %}<span class="tag ok">ok</span>
+        {% elif r.status == 'pending' %}<span class="tag warn">pending</span>
+        {% else %}<span class="tag bad">failed</span>{% endif %}
+      </td>
+      <td>{{ r.synced_at.strftime('%Y-%m-%d %H:%M:%S') if r.synced_at else '—' }}</td>
+      <td class="muted">{{ r.message or '' }}</td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

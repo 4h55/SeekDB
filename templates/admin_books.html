@@ -1,0 +1,44 @@
+{% extends "base.html" %}
+{% block title %}图书管理 · 智能图书馆{% endblock %}
+{% block content %}
+<div class="row" style="justify-content:space-between">
+  <h1>图书管理</h1>
+  <a class="btn primary" href="{{ url_for('admin_book_new') }}">+ 新增图书</a>
+</div>
+
+<div class="card">
+  <form method="get" class="row">
+    <input type="text" name="q" value="{{ keyword }}" placeholder="按书名 / 作者 / 简介搜索" style="flex:1">
+    <button class="btn" type="submit">搜索</button>
+  </form>
+</div>
+
+<table>
+  <thead>
+    <tr><th>ID</th><th>书名</th><th>作者</th><th>分类</th><th>馆藏</th><th>公开</th><th style="width:230px">操作</th></tr>
+  </thead>
+  <tbody>
+  {% for b in books %}
+    <tr>
+      <td>{{ b.id }}</td>
+      <td>{{ b.title }}</td>
+      <td>{{ b.author }}</td>
+      <td>{{ b.category_name }}</td>
+      <td>{{ b.available_copies }}/{{ b.total_copies }}</td>
+      <td>{{ '是' if b.is_public else '否' }}</td>
+      <td>
+        <a class="btn small" href="{{ url_for('admin_book_edit', book_id=b.id) }}">编辑</a>
+        <form class="inline" method="post" action="{{ url_for('admin_book_lost', book_id=b.id) }}"
+              onsubmit="return confirm('确认登记该书遗失？馆藏将减 1。')">
+          <button class="btn small" type="submit">报损</button>
+        </form>
+        <form class="inline" method="post" action="{{ url_for('admin_book_delete', book_id=b.id) }}"
+              onsubmit="return confirm('确认删除《{{ b.title }}》？')">
+          <button class="btn small danger" type="submit">删除</button>
+        </form>
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

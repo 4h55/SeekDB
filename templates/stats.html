@@ -1,0 +1,51 @@
+{% extends "base.html" %}
+{% block title %}统计 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>统计与报表</h1>
+
+<div class="stats-grid">
+  <div class="stat"><div class="num">{{ stats.totals.books }}</div><div class="label">图书种类</div></div>
+  <div class="stat"><div class="num">{{ stats.totals.readers }}</div><div class="label">注册读者</div></div>
+  <div class="stat"><div class="num">{{ stats.totals.borrowing }}</div><div class="label">当前在借</div></div>
+  <div class="stat"><div class="num">{{ stats.overdue|length }}</div><div class="label">逾期未还</div></div>
+  <div class="stat"><div class="num">{{ stats.totals.vec_pending }}</div><div class="label">待同步向量</div></div>
+</div>
+
+<h2>热门图书 Top 10（按借阅次数）</h2>
+<table>
+  <thead><tr><th>#</th><th>书名</th><th>作者</th><th>借阅次数</th></tr></thead>
+  <tbody>
+  {% for h in stats.hot %}
+    <tr><td>{{ loop.index }}</td><td>{{ h.title }}</td><td>{{ h.author }}</td><td>{{ h.times }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+
+<h2>逾期清单</h2>
+{% if stats.overdue %}
+<table>
+  <thead><tr><th>图书</th><th>读者</th><th>卡号</th><th>应还日期</th><th>逾期天数</th></tr></thead>
+  <tbody>
+  {% for o in stats.overdue %}
+    <tr>
+      <td>{{ o.title }}</td><td>{{ o.reader_name }}</td><td>{{ o.card_no }}</td>
+      <td>{{ o.due_at.strftime('%Y-%m-%d') }}</td>
+      <td><span class="tag bad">{{ o.days_overdue }} 天</span></td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty">没有逾期记录</div>
+{% endif %}
+
+<h2>分类藏书量</h2>
+<table>
+  <thead><tr><th>分类</th><th>品种数</th><th>总册数</th></tr></thead>
+  <tbody>
+  {% for c in stats.by_category %}
+    <tr><td>{{ c.name }}</td><td>{{ c.titles }}</td><td>{{ c.copies }}</td></tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% endblock %}

@@ -1,0 +1,60 @@
+{% extends "base.html" %}
+{% block title %}{{ '新增图书' if action == 'new' else '编辑图书' }} · 智能图书馆{% endblock %}
+{% block content %}
+<h1>{{ '新增图书' if action == 'new' else '编辑图书：' + book.title }}</h1>
+
+<form class="card" method="post">
+  <div class="row">
+    <div class="field" style="flex:2">
+      <label>书名 *</label>
+      <input type="text" name="title" value="{{ book.title if book else '' }}" required>
+    </div>
+    <div class="field" style="flex:1">
+      <label>ISBN</label>
+      <input type="text" name="isbn" value="{{ book.isbn if book else '' }}">
+    </div>
+  </div>
+  <div class="row">
+    <div class="field" style="flex:1">
+      <label>作者 *</label>
+      <input type="text" name="author" value="{{ book.author if book else '' }}" required>
+    </div>
+    <div class="field" style="flex:1">
+      <label>分类 *</label>
+      <select name="category_id" required>
+        {% for c in categories %}
+          <option value="{{ c.id }}" {{ 'selected' if book and book.category_id == c.id }}>{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+  </div>
+  <div class="row">
+    <div class="field" style="flex:2">
+      <label>出版社</label>
+      <input type="text" name="publisher" value="{{ book.publisher if book else '' }}">
+    </div>
+    <div class="field" style="flex:1">
+      <label>出版年</label>
+      <input type="number" name="publish_year" value="{{ book.publish_year if book else '' }}">
+    </div>
+    <div class="field" style="flex:1">
+      <label>馆藏册数 *</label>
+      <input type="number" name="total_copies" min="0" value="{{ book.total_copies if book else 1 }}" required>
+    </div>
+  </div>
+  <div class="field">
+    <label>简介 *（会作为语义检索语料写入向量索引）</label>
+    <textarea name="summary" required>{{ book.summary if book else '' }}</textarea>
+  </div>
+  <div class="field">
+    <label>
+      <input type="checkbox" name="is_public" value="1" style="width:auto"
+             {{ 'checked' if not book or book.is_public }}> 对读者公开
+    </label>
+  </div>
+  <div class="row">
+    <button class="btn primary" type="submit">保存</button>
+    <a class="btn" href="{{ url_for('admin_books') }}">取消</a>
+  </div>
+</form>
+{% endblock %}

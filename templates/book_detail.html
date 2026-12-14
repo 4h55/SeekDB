@@ -1,0 +1,58 @@
+{% extends "base.html" %}
+{% block title %}{{ book.title }} · 智能图书馆{% endblock %}
+{% block content %}
+<p class="muted"><a href="{{ url_for('books') }}">← 返回图书列表</a></p>
+
+<div class="card">
+  <h1>{{ book.title }}</h1>
+  <p class="muted">
+    {{ book.author }} · {{ book.category_name }} · {{ book.publisher }} {{ book.publish_year }}
+    {% if not book.is_public %}<span class="tag warn">未公开</span>{% endif %}
+  </p>
+  <p>{{ book.summary }}</p>
+  <div class="row" style="margin-top:8px">
+    {% if book.status != 'on_shelf' %}
+      <span class="tag bad">不可借（{{ book.status }}）</span>
+    {% elif book.available_copies > 0 %}
+      <span class="tag ok">可借 {{ book.available_copies }} / 共 {{ book.total_copies }} 册</span>
+    {% else %}
+      <span class="tag bad">已全部借出（共 {{ book.total_copies }} 册）</span>
+    {% endif %}
+    <span class="muted">ISBN {{ book.isbn }}</span>
+  </div>
+
+  <div class="row" style="margin-top:16px">
+    {% if my_record %}
+      <form class="inline" method="post" action="{{ url_for('renew', book_id=book.id) }}">
+        <button class="btn" type="submit">续借（已续 {{ my_record.renew_count }} 次）</button>
+      </form>
+      <form class="inline" method="post" action="{{ url_for('return_book', book_id=book.id) }}">
+        <button class="btn primary" type="submit">归还</button>
+      </form>
+      <span class="muted">应还日期：{{ my_record.due_at.strftime('%Y-%m-%d') }}</span>
+    {% else %}
+      <form class="inline" method="post" action="{{ url_for('borrow', book_id=book.id) }}">
+        <button class="btn primary" type="submit">借阅这本书</button>
+      </form>
+    {% endif %}
+  </div>
+</div>
+
+<h2>相似图书推荐（SeekDB 向量近邻）</h2>
+{% if similar %}
+<div class="grid">
+  {% for s in similar %}
+  <a class="book" href="{{ url_for('book_detail', book_id=s.id) }}">
+    <div class="title">{{ s.title }}</div>
+    <div class="muted">{{ s.author }} · {{ s.category_name }}</div>
+    <div class="row">
+      <span class="dist">L2 距离 {{ '%.4f'|format(s.distance) }}</span>
+      {% if s.available_copies > 0 %}<span class="tag ok">可借</span>{% else %}<span class="tag bad">已借完</span>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+{% else %}
+<div class="empty">暂无相似图书</div>
+{% endif %}
+{% endblock %}

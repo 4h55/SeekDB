@@ -1,0 +1,41 @@
+{% extends "base.html" %}
+{% block title %}我的借阅 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>我的借阅记录</h1>
+
+{% if records %}
+<table>
+  <thead>
+    <tr><th>图书</th><th>借出日期</th><th>应还日期</th><th>状态</th><th style="width:200px">操作</th></tr>
+  </thead>
+  <tbody>
+  {% for r in records %}
+    <tr>
+      <td><a href="{{ url_for('book_detail', book_id=r.book_id) }}">{{ r.title }}</a>
+          <div class="muted">{{ r.author }}</div></td>
+      <td>{{ r.borrow_at.strftime('%Y-%m-%d') }}</td>
+      <td>{{ r.due_at.strftime('%Y-%m-%d') }}</td>
+      <td>
+        {% if r.status == 'borrowed' %}
+          {% if r.overdue %}<span class="tag bad">已逾期</span>{% else %}<span class="tag ok">在借</span>{% endif %}
+        {% elif r.status == 'returned' %}<span class="tag">已归还</span>
+        {% else %}<span class="tag warn">遗失</span>{% endif %}
+      </td>
+      <td>
+        {% if r.status == 'borrowed' %}
+          <form class="inline" method="post" action="{{ url_for('renew', book_id=r.book_id) }}">
+            <button class="btn small" type="submit">续借</button>
+          </form>
+          <form class="inline" method="post" action="{{ url_for('return_book', book_id=r.book_id) }}">
+            <button class="btn small primary" type="submit">归还</button>
+          </form>
+        {% endif %}
+      </td>
+    </tr>
+  {% endfor %}
+  </tbody>
+</table>
+{% else %}
+<div class="empty">还没有借阅记录，去<a href="{{ url_for('books') }}">图书列表</a>看看</div>
+{% endif %}
+{% endblock %}

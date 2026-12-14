@@ -1,0 +1,52 @@
+{% extends "base.html" %}
+{% block title %}图书检索 · 智能图书馆{% endblock %}
+{% block content %}
+<h1>图书检索</h1>
+
+<div class="card">
+  <form method="get" class="row">
+    <input type="text" name="q" value="{{ keyword }}" placeholder="按书名、作者或简介关键词检索" style="flex:1;min-width:220px">
+    <select name="category" style="width:180px">
+      <option value="">全部分类</option>
+      {% for c in categories %}
+        <option value="{{ c.id }}" {{ 'selected' if category_id == c.id }}>{{ c.name }}</option>
+      {% endfor %}
+    </select>
+    <button class="btn primary" type="submit">查询</button>
+    <a class="btn" href="{{ url_for('semantic_search') }}">试试语义检索 →</a>
+  </form>
+  <p class="muted" style="margin:10px 0 0">字段检索走 SQL（LIKE + 索引）；想要“按意思找书”请用语义检索。</p>
+</div>
+
+{% if books %}
+<div class="grid">
+  {% for b in books %}
+  <a class="book" href="{{ url_for('book_detail', book_id=b.id) }}">
+    <div class="title">{{ b.title }}</div>
+    <div class="muted">{{ b.author }} · {{ b.category_name }}</div>
+    <div class="sum">{{ b.summary }}</div>
+    <div class="row">
+      {% if b.available_copies > 0 %}
+        <span class="tag ok">可借 {{ b.available_copies }}/{{ b.total_copies }}</span>
+      {% else %}
+        <span class="tag bad">已借完</span>
+      {% endif %}
+      {% if not b.is_public %}<span class="tag warn">未公开</span>{% endif %}
+    </div>
+  </a>
+  {% endfor %}
+</div>
+
+<div class="row" style="margin-top:18px">
+  {% if page > 1 %}
+    <a class="btn" href="{{ url_for('books', q=keyword, category=category_id, page=page-1) }}">上一页</a>
+  {% endif %}
+  <span class="muted">第 {{ page }} 页</span>
+  {% if has_next %}
+    <a class="btn" href="{{ url_for('books', q=keyword, category=category_id, page=page+1) }}">下一页</a>
+  {% endif %}
+</div>
+{% else %}
+<div class="empty">没有匹配的图书</div>
+{% endif %}
+{% endblock %}
